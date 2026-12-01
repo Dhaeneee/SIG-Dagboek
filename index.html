@@ -545,7 +545,7 @@ body:has(#v-auth:not([hidden])){background:#103154}
 .rtc-l{position:absolute;transform:translate(-50%,10px);font-size:12px;line-height:1.25;white-space:nowrap;text-align:center;color:#c9d6e3;pointer-events:none}
 .rtc-l b{display:block;color:#fff;font-weight:700}.rtc-l i{font-style:normal}
 .rtc-l.up{transform:translate(-50%,calc(-100% - 10px))}.rtc-ll{transform:translate(-6px,10px);text-align:left}.rtc-ll.up{transform:translate(-6px,calc(-100% - 10px))}
-.rtc-lr{transform:translate(calc(-100% + 6px),10px);text-align:right}.rtc-lr.up{transform:translate(calc(-100% - 18px),-50%);background:#103154;padding:2px 6px;border-radius:6px}
+.rtc-lr{transform:translate(calc(-100% + 6px),10px);text-align:right}.rtc-lr.up{transform:translate(calc(-100% + 6px),calc(-100% - 10px))}.rtc-lr.up.rtc-lend{transform:translate(calc(-100% - 18px),-50%);background:#103154;padding:2px 6px;border-radius:6px}
 .rtc-cd{display:flex;align-items:baseline;gap:12px;margin:14px 0 0;color:#e6edf4;font-size:15px;line-height:1.35}
 .rtc-cd b{font-size:64px;line-height:1;font-weight:900;letter-spacing:-.04em;color:#fe7115}
 .rtc-dist{display:flex;gap:8px;margin:14px 0 0}.rtc-dist span{flex:1;min-width:0;text-align:center;padding:7px 2px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
@@ -1607,13 +1607,18 @@ const rtcEnd=p=>{const r=(p&&p.races||[]).find(r=>r.d&&/copenhag|kopenhag|køben
 const rtcF=(d,s,e)=>Math.max(0,Math.min(1,diff(s,d)/Math.max(1,diff(s,e))));
 const rtcMon=d=>P(d).toLocaleDateString("nl-BE",{month:"short"}).replace(".","")+" ’"+d.slice(2,4);
 // tekent de route in el: f = hoever we zijn (0-1), marks = [{f, lab, sub, cls, up}]
-function rtcDraw(el,f,marks){if(!el)return;const H=128,cw=el.clientWidth,ch=el.clientHeight,W=cw&&ch?Math.max(342,Math.round(H*cw/ch)):342,k=(W-30)/312,RD=RTCD.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(m,x,y)=>(Math.round((14+(x-14)*k)*10)/10)+" "+y);
+function rtcRoad(W){const n=W<700?3:W<1300?5:7,A=24,x0=14,x1=W-16,P=[];
+  for(let i=0;i<=n;i++){const t=i/n,yt=112-96*t;let y=i===0?112:i===n?16:yt+(((n-1-i)%2===0)?A:-A);P.push([x0+(x1-x0)*t,Math.max(10,Math.min(118,y))])}
+  let d="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],h=(b[0]-a[0])*.5;d+=" C "+(a[0]+h).toFixed(1)+" "+a[1].toFixed(1)+", "+(b[0]-h).toFixed(1)+" "+b[1].toFixed(1)+", "+b[0].toFixed(1)+" "+b[1].toFixed(1)}return d}
+function rtcDraw(el,f,marks){if(!el)return;const H=128,cw=el.clientWidth,ch=el.clientHeight,W=cw&&ch?Math.max(342,Math.round(H*cw/ch)):342,k=(W-30)/312,RD=W>420?rtcRoad(W):RTCD.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(m,x,y)=>(Math.round((14+(x-14)*k)*10)/10)+" "+y);
   el._rtc=[f,marks];el._rw=cw;if(!el._ro&&window.ResizeObserver){el._ro=new ResizeObserver(()=>{const w=el.clientWidth;if(w&&Math.abs(w-(el._rw||0))>2&&el._rtc&&el.isConnected)rtcDraw(el,el._rtc[0],el._rtc[1])});el._ro.observe(el)}
   el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false"><path class="rtc-base" d="'+RD+'"></path><path class="rtc-done" d="'+RD+'" pathLength="1000" stroke-dasharray="'+Math.round(f*1000)+' 1000"></path></svg>';
   const svg=el.querySelector("svg"),pa=el.querySelector(".rtc-base");let L=0;try{L=pa.getTotalLength()}catch(e){}if(!L)return;
   const pt=x=>pa.getPointAtLength(Math.max(0,Math.min(1,x))*L),NS="http://www.w3.org/2000/svg",dot=(x,y,r,c)=>{const k=document.createElementNS(NS,"circle");k.setAttribute("cx",x.toFixed(1));k.setAttribute("cy",y.toFixed(1));k.setAttribute("r",r);k.setAttribute("class",c);svg.appendChild(k)};
-  let h="";marks.forEach(m=>{const q=pt(m.f);dot(q.x,q.y,m.r||5,m.cls||"rtc-m");if(!m.lab)return;const xl=q.x/W*100,yl=q.y/H*100,al=m.al||(xl<18?"l":xl>82?"r":"c");
-    h+='<span class="rtc-l rtc-l'+al+(m.up?" up":"")+'" style="left:'+xl.toFixed(1)+'%;top:'+yl.toFixed(1)+'%"><b>'+esc(m.lab)+'</b>'+(m.sub?'<i>'+esc(m.sub)+'</i>':'')+'</span>'});
+  let h="";const Q=marks.map(m=>pt(m.f)),AL=marks.map(m=>m.al||""),LI=marks.map((m,i)=>m.lab?i:-1).filter(i=>i>=0);
+  if(W>420)for(let j=0;j+1<LI.length;j++){const a=LI[j],b=LI[j+1];if((Q[b].x-Q[a].x)/W*(cw||W)<130){if(!marks[a].al)AL[a]="r";if(!marks[b].al)AL[b]="l"}}
+  marks.forEach((m,i)=>{const q=Q[i];dot(q.x,q.y,m.r||5,m.cls||"rtc-m");if(!m.lab)return;const xl=q.x/W*100,yl=q.y/H*100,al=AL[i]||(xl<18?"l":xl>82?"r":"c");
+    h+='<span class="rtc-l rtc-l'+al+(m.up?" up":"")+(m.cls==="rtc-e"?" rtc-lend":"")+'" style="left:'+xl.toFixed(1)+'%;top:'+yl.toFixed(1)+'%"><b>'+esc(m.lab)+'</b>'+(m.sub?'<i>'+esc(m.sub)+'</i>':'')+'</span>'});
   const q=pt(f);dot(q.x,q.y,6,"rtc-now");el.insertAdjacentHTML("beforeend",h)}
 // beginscherm: de weg van de ploeg met de jaren erop
 function rtcAuth(){const el=$("rtc-map-a");if(!el)return;const s=RTC.start,e=RTC.end,f=rtcF(TODAY,s,e);
