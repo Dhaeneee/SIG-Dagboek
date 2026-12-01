@@ -506,6 +506,36 @@ body.onb #nav,body.onb .gearbtn,body.onb .count{display:none}body.onb #sub{visib
 .count .rn2{font-size:13px;font-weight:600;color:#ffb07a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.count .cd{font-size:15px}
 @media(min-width:700px){.count{max-width:none}#count{flex-direction:row;align-items:baseline;gap:6px}.count .rn2{font-size:15px}.count .rn2::after{content:" ·";color:#fff}.count i{display:block;background:var(--legati-or);box-shadow:0 0 0 3px rgba(254,113,21,.3)}}
 @media(max-width:520px){.brand b{white-space:normal;font-size:15px;line-height:1.15}.brand #sub{display:none}.blogo{width:34px;height:34px}}
+.rtcg{background:#103154;color:#fff;min-height:100%}
+body:has(#v-auth:not([hidden])){background:#103154}
+.rtcg .rtcmap{margin-bottom:40px}
+.rtcg .onbw{padding-top:clamp(12px,3vh,32px);max-width:520px}
+.rtc-k{margin:0;font-size:14px;font-weight:600;color:#ffb27a}
+.rtc-h{margin:4px 0 0;font-size:clamp(44px,12vw,58px);line-height:.95;font-weight:900;letter-spacing:-.035em;color:#fff}
+.rtcmap{position:relative;aspect-ratio:342/128;margin:12px 0 6px;max-width:520px}
+.rtcmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rtc-base{fill:none;stroke:currentColor;stroke-opacity:.35;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.rtc-done{fill:none;stroke:#fe7115;stroke-width:4;stroke-linecap:round}
+.rtcmap .rtc-s{fill:currentColor}.rtcmap .rtc-e{fill:#fe7115}.rtcmap .rtc-y{fill:#103154;stroke:currentColor;stroke-width:2}
+.rtcmap .rtc-m{fill:#103154;stroke:currentColor;stroke-width:2}.rtcmap .rtc-m.a{stroke:#fe7115;stroke-width:3}.rtcmap .rtc-m.done{fill:#fe7115;stroke:#fe7115}
+.rtcmap .rtc-now{fill:#fe7115;stroke:#fff;stroke-width:3}
+.rtc-l{position:absolute;transform:translate(-50%,10px);font-size:12px;line-height:1.25;white-space:nowrap;text-align:center;color:#c9d6e3;pointer-events:none}
+.rtc-l b{display:block;color:#fff;font-weight:700}.rtc-l i{font-style:normal}
+.rtc-l.up{transform:translate(-50%,calc(-100% - 10px))}.rtc-ll{transform:translate(-6px,10px);text-align:left}.rtc-ll.up{transform:translate(-6px,calc(-100% - 10px))}
+.rtc-lr{transform:translate(calc(-100% + 6px),10px);text-align:right}.rtc-lr.up{transform:translate(calc(-100% - 14px),-50%)}
+.rtc-cd{display:flex;align-items:baseline;gap:12px;margin:14px 0 0;color:#e6edf4;font-size:15px;line-height:1.35}
+.rtc-cd b{font-size:64px;line-height:1;font-weight:900;letter-spacing:-.04em;color:#fe7115}
+.rtc-dist{display:flex;gap:8px;margin:14px 0 0}.rtc-dist span{flex:1;min-width:0;text-align:center;padding:7px 2px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.rtc-dist .sw{background:rgba(27,143,150,.28);border:1px solid #1b8f96}.rtc-dist .bk{background:rgba(227,162,58,.24);border:1px solid #e3a23a}.rtc-dist .rn{background:rgba(239,90,60,.24);border:1px solid #ef5a3c}
+.rtc-sheet{margin:22px calc(-1 * max(4vw,16px)) 0;padding:18px max(4vw,20px) 28px;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink)}
+.rtc-sheet .seg{margin-top:4px}.rtc-priv{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--mute)}
+@media(min-width:600px){.rtc-sheet{margin:24px 0 32px;border-radius:24px}}
+.rtcv{background:#103154;color:#fff;border-radius:20px;padding:16px 16px 12px;margin:0 0 16px}
+.rtcvh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rtc-h2{margin:2px 0 0;font-size:28px;line-height:1;font-weight:900;letter-spacing:-.03em;color:#fff}
+.rtcvc{margin:0;text-align:right;color:#c9d6e3;font-size:12px}.rtcvc b{display:block;font-size:38px;line-height:.95;font-weight:900;letter-spacing:-.04em;color:#fe7115}
+.rtcv .rtcmap{margin:14px 6px 30px}
+.rtcvw{margin:0;font-size:13.5px;line-height:1.45;color:#c9d6e3}.rtcvw b{color:#fff}
 .glogo{display:block;width:132px;height:132px;border-radius:26px;margin:0 0 18px}
 .wd.today .wdd,.wd.on.today .wdd{color:var(--legati-or)}
 
@@ -585,8 +615,12 @@ p.cmorn{display:block}
 </nav>
 <main class="wrap">
 <section id="v-laden" class="gate"><div class="onbw"><img class="glogo" src="logo.png" alt="Legati Triteam" width="132" height="132"><h1 class="onbh">Legati Tri Dagboek 2027</h1><p class="lead" id="ld-t">Even laden…</p><div class="act" id="ld-act" hidden><button type="button" id="ld-retry">Opnieuw proberen</button></div></div></section>
-<section id="v-auth" class="gate" hidden><div class="onbw">
-  <img class="glogo" src="logo.png" alt="Legati Triteam" width="132" height="132"><h1 class="onbh">Legati Tri Dagboek 2027</h1><p class="lead">Het trainingsdagboek van Legati Triteam. Je dagboek, je zones en je trainingen blijven privé; enkel het clubgedeelte deel je met de ploeg.</p>
+<section id="v-auth" class="gate rtcg" hidden><div class="onbw">
+  <div class="rtc-hero"><p class="rtc-k">Het doel van de ploeg</p><h1 class="rtc-h">Road to<br>Copenhagen</h1>
+  <div class="rtcmap" id="rtc-map-a"></div>
+  <p class="rtc-cd"><b id="rtc-d-a">621</b><span><span id="rtc-dl-a">dagen tot de start van</span><br>Ironman Copenhagen</span></p>
+  <p class="rtc-dist"><span class="sw">3,8 km zwemmen</span><span class="bk">180 km fietsen</span><span class="rn">42,2 km lopen</span></p></div>
+  <div class="rtc-sheet"><p class="rtc-priv">Legati Tri Dagboek 2027: je dagboek, je zones en je trainingen blijven privé; enkel het clubgedeelte deel je met de ploeg.</p>
   <div class="seg" role="tablist" id="au-tabs" aria-label="Inloggen of account maken"><button type="button" role="tab" data-au="in" aria-selected="true">Inloggen</button><button type="button" role="tab" data-au="reg" aria-selected="false">Account maken</button></div>
   <form class="f1" id="au-f" novalidate>
     <label id="au-nw" hidden>Je naam<input id="au-naam" autocomplete="name" maxlength="40"></label>
@@ -596,7 +630,7 @@ p.cmorn{display:block}
     <button type="submit" id="au-go">Inloggen</button>
     <p class="msg" id="au-msg" role="alert"></p>
     <button type="button" class="linkbtn2" id="au-forgot" hidden>Wachtwoord vergeten?</button>
-  </form>
+  </form></div>
 </div></section>
 <section id="v-wacht" class="gate" hidden><div class="onbw"><h1 class="onbh">Bijna klaar</h1><p class="lead" id="wa-t">Je account wacht op goedkeuring van de beheerder. Je krijgt toegang zodra hij je goedkeurt; kijk dan gewoon opnieuw.</p><div class="act"><button type="button" id="wa-check">Opnieuw kijken</button><button type="button" class="ghost" id="wa-out">Uitloggen</button></div></div></section>
 <section id="v-start" hidden>
@@ -1541,7 +1575,25 @@ function live(){if(LIVE||!sb)return;LIVE=sb.channel("td-live")
   .subscribe()}
 /* ---------- inloggen ---------- */
 let AUM="in";
-function auR(){const reg=AUM==="reg",nw=AUM==="nieuw";$("au-nw").hidden=!reg;$("au-okw").hidden=!reg;$("au-mw").hidden=nw;$("au-go").textContent=reg?"Account maken":nw?"Nieuw wachtwoord opslaan":"Inloggen";$("au-pw").autocomplete=reg||nw?"new-password":"current-password";$("au-forgot").hidden=reg||nw||!CFG.mail;$("au-tabs").hidden=nw;document.querySelectorAll("[data-au]").forEach(b=>b.setAttribute("aria-selected",b.dataset.au===AUM))}
+// ---- Road to Copenhagen ----
+const RTC={start:"2026-11-16",end:"2028-08-13",n:"Ironman Copenhagen"},RTCD="M14 112 C 90 112, 110 60, 170 66 S 270 30, 326 16";
+const rtcEnd=p=>{const r=(p&&p.races||[]).find(r=>r.d&&/copenhag|kopenhag|københavn|kobenhavn/i.test((r.n||"")+" "+(r.w||"")));return r?r.d:RTC.end};
+const rtcF=(d,s,e)=>Math.max(0,Math.min(1,diff(s,d)/Math.max(1,diff(s,e))));
+const rtcMon=d=>P(d).toLocaleDateString("nl-BE",{month:"short"}).replace(".","")+" ’"+d.slice(2,4);
+// tekent de route in el: f = hoever we zijn (0-1), marks = [{f, lab, sub, cls, up}]
+function rtcDraw(el,f,marks){if(!el)return;const W=342,H=128;
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false"><path class="rtc-base" d="'+RTCD+'"></path><path class="rtc-done" d="'+RTCD+'" pathLength="1000" stroke-dasharray="'+Math.round(f*1000)+' 1000"></path></svg>';
+  const svg=el.querySelector("svg"),pa=el.querySelector(".rtc-base");let L=0;try{L=pa.getTotalLength()}catch(e){}if(!L)return;
+  const pt=x=>pa.getPointAtLength(Math.max(0,Math.min(1,x))*L),NS="http://www.w3.org/2000/svg",dot=(x,y,r,c)=>{const k=document.createElementNS(NS,"circle");k.setAttribute("cx",x.toFixed(1));k.setAttribute("cy",y.toFixed(1));k.setAttribute("r",r);k.setAttribute("class",c);svg.appendChild(k)};
+  let h="";marks.forEach(m=>{const q=pt(m.f);dot(q.x,q.y,m.r||5,m.cls||"rtc-m");if(!m.lab)return;const xl=q.x/W*100,yl=q.y/H*100,al=m.al||(xl<18?"l":xl>82?"r":"c");
+    h+='<span class="rtc-l rtc-l'+al+(m.up?" up":"")+'" style="left:'+xl.toFixed(1)+'%;top:'+yl.toFixed(1)+'%"><b>'+esc(m.lab)+'</b>'+(m.sub?'<i>'+esc(m.sub)+'</i>':'')+'</span>'});
+  const q=pt(f);dot(q.x,q.y,6,"rtc-now");el.insertAdjacentHTML("beforeend",h)}
+// beginscherm: de weg van de ploeg met de jaren erop
+function rtcAuth(){const el=$("rtc-map-a");if(!el)return;const s=RTC.start,e=RTC.end,f=rtcF(TODAY,s,e);
+  const M=[{f:0,r:7,cls:"rtc-s",lab:"Start",sub:"nov 2026",al:"l"},{f:1,r:10,cls:"rtc-e",lab:"København",sub:"aug 2028",al:"r",up:1}];
+  ["2027-01-01","2028-01-01"].forEach((d,i)=>{if(d>s&&d<e)M.push({f:rtcF(d,s,e),r:4,cls:"rtc-y",lab:d.slice(0,4),up:i===0})});
+  rtcDraw(el,f,M);const n=Math.max(0,diff(TODAY,e));$("rtc-d-a").textContent=n;$("rtc-dl-a").textContent=n===1?"dag tot de start van":"dagen tot de start van"}
+function auR(){rtcAuth();const reg=AUM==="reg",nw=AUM==="nieuw";$("au-nw").hidden=!reg;$("au-okw").hidden=!reg;$("au-mw").hidden=nw;$("au-go").textContent=reg?"Account maken":nw?"Nieuw wachtwoord opslaan":"Inloggen";$("au-pw").autocomplete=reg||nw?"new-password":"current-password";$("au-forgot").hidden=reg||nw||!CFG.mail;$("au-tabs").hidden=nw;document.querySelectorAll("[data-au]").forEach(b=>b.setAttribute("aria-selected",b.dataset.au===AUM))}
 const auErr=e=>{const m=String(e&&e.message||"");return/invalid login|invalid credentials/i.test(m)?"E-mailadres of wachtwoord klopt niet.":/already registered|already exists/i.test(m)?"Er bestaat al een account met dit e-mailadres. Log in.":/not confirmed/i.test(m)?"Bevestig eerst je e-mailadres via de mail die je kreeg.":/password/i.test(m)?"Kies een sterker wachtwoord: minstens 8 tekens.":/email/i.test(m)?"Dit e-mailadres klopt niet.":/rate|too many/i.test(m)?"Even te veel pogingen. Probeer het over een paar minuten opnieuw.":"Het lukte niet. Controleer je verbinding en probeer opnieuw."};
 S=blank();
 /* ---------- render ---------- */
@@ -1550,10 +1602,18 @@ const sk=sp=>sp==="zwemmen"?"swim":sp==="fietsen"?"bike":sp==="lopen"||sp==="tri
 function who(){const p=A().p,up=(p.races||[]).filter(r=>r.d&&r.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1),nx=up.find(r=>r.t==="A")||up[0];
   $("sub").textContent=short(p.naam);const nd=nx?diff(TODAY,nx.d):0;$("count").innerHTML=nx?'<span class="rn2">'+esc((nx.n||"Wedstrijd")+(nx.w?" "+wK(nx.w):""))+'</span><span class="cd">'+(nd?"nog "+nd+(nd===1?" dag":" dagen"):"vandaag!")+'</span>':'';document.querySelector(".count").hidden=!nx;
   if(p.theme&&p.theme!=="auto")document.documentElement.dataset.theme=p.theme;else delete document.documentElement.dataset.theme}
+function rtcVH(p){const e=rtcEnd(p),n=Math.max(0,diff(TODAY,e)),s=RTC.start,wk=Math.max(1,Math.floor(diff(s,TODAY)/7)+1),wt=Math.ceil(diff(s,e)/7),
+    nx=(p.races||[]).filter(r=>r.d&&r.d>=TODAY&&r.d<e).sort((a,b)=>a.d<b.d?-1:1)[0];
+  return'<div class="rtcv"><div class="rtcvh"><div><span class="rtc-k">Doel van de ploeg</span><h2 class="rtc-h2">Road to Copenhagen</h2></div><p class="rtcvc"><b>'+n+'</b><span>'+(n===1?"dag":"dagen")+'</span></p></div><div class="rtcmap" id="rtc-map-v"></div>'+
+    '<p class="rtcvw">'+(TODAY<s?"De weg start op "+P(s).toLocaleDateString("nl-BE",{day:"numeric",month:"long"}):"Week "+Math.min(wk,wt)+" van "+wt)+(nx?' · volgende stap: <b>'+esc(nx.n||"wedstrijd")+'</b> over '+diff(TODAY,nx.d)+(diff(TODAY,nx.d)===1?" dag":" dagen"):'')+'</p></div>'}
+function rtcVD(p){const el=$("rtc-map-v");if(!el)return;const s=RTC.start,e=rtcEnd(p),rs=(p.races||[]).filter(r=>r.d&&r.d>s&&r.d<e&&!/copenhag|kopenhag|københavn|kobenhavn/i.test((r.n||"")+" "+(r.w||""))).sort((a,b)=>a.d<b.d?-1:1),
+    nx=rs.find(r=>r.d>=TODAY);let up=false;
+  const M=[{f:0,r:6,cls:"rtc-s",lab:"Start",sub:"nov 2026",al:"l"}].concat(rs.map(r=>{const show=r.t==="A"||r===nx;if(show)up=!up;return{f:rtcF(r.d,s,e),r:r.t==="A"?6:r.t==="C"?3.5:4.5,cls:"rtc-m"+(r.d<TODAY?" done":"")+(r.t==="A"?" a":""),lab:show?String(r.n||"Wedstrijd").slice(0,18):"",sub:show?rtcMon(r.d):"",up:!up}}),[{f:1,r:9,cls:"rtc-e",lab:"København",sub:rtcMon(e),al:"r",up:1}]);
+  rtcDraw(el,rtcF(TODAY,s,e),M)}
 function goalsR(){const p=A().p,Y=d=>P(d).toLocaleDateString("nl-BE",{day:"numeric",month:"short",year:"numeric"}).replace(".","");
   const rs=(p.races||[]).filter(r=>r.d&&(!p.start||r.d>=p.start)).sort((a,b)=>a.d<b.d?-1:1);
   const head='<div class="gh"><h2>Je doelen</h2><a href="#instellingen" data-goto="doelen">+ Doel toevoegen</a></div>';
-  if(!rs.length){$("goals").innerHTML=head+'<p class="gempty">Nog geen doelen. Voeg je wedstrijden toe, dan zie je hier je weg ernaartoe.</p>';return}
+  if(!rs.length){$("goals").innerHTML=rtcVH(p)+head+'<p class="gempty">Nog geen doelen. Voeg je wedstrijden toe, dan zie je hier je weg ernaartoe.</p>';rtcVD(p);return}
   const S0={st:1,n:"Start",w:"",d:p.start||TODAY,t:"S"},X={};
   const tlh=(M,cls,lead)=>{const n=M.length,cx=i=>(i+.5)/n*100,x0=lead?0:cx(0);let x=cx(0);
     if(TODAY>=M[n-1].d)x=cx(n-1);else if(TODAY<M[0].d)x=lead?Math.max(1.5,cx(0)*Math.min(1,diff(S0.d,TODAY)/Math.max(1,diff(S0.d,M[0].d)))):cx(0);
@@ -1561,7 +1621,7 @@ function goalsR(){const p=A().p,Y=d=>P(d).toLocaleDateString("nl-BE",{day:"numer
     X[cls]=x;
     return'<div class="tlx '+cls+'"><div class="tl" style="--n:'+n+'"><span class="tr" style="left:'+x0+'%;right:'+(100-cx(n-1))+'%"></span><span class="tf" style="left:'+x0+'%;width:'+(x-x0)+'%"></span><span class="tnow" style="left:'+x+'%" title="Vandaag"></span>'+
       M.map(m=>{const dl=diff(TODAY,m.d),done=m.d<TODAY;return'<div class="tm'+(m.t==="A"?" a":m.t==="C"?" c":"")+(done?" done":"")+'"><b>'+esc(m.n||"Wedstrijd")+'</b><span class="tmw" title="'+esc(m.w||"")+'">'+(m.w?esc(wK(m.w)):"&nbsp;")+'</span><span>'+Y(m.d)+'</span><em>'+(m.st?(done?"gestart":dl===0?"vandaag":"nog "+dl+" d"):done?"gedaan ✓":dl===0?"vandaag!":"nog "+dl+" d")+'</em></div>'}).join("")+'</div></div>'};
-  $("goals").innerHTML=head+tlh([S0].concat(rs),"tld",false)+tlh(rs,"tlm",true);
+  $("goals").innerHTML=rtcVH(p)+head+tlh([S0].concat(rs),"tld",false)+tlh(rs,"tlm",true);rtcVD(p);
   $("goals").querySelectorAll(".tlx").forEach(t=>{if(t.scrollWidth>t.clientWidth){const x=X[t.classList.contains("tlm")?"tlm":"tld"];t.scrollLeft=Math.max(0,t.scrollWidth*x/100-t.clientWidth/2);const f=()=>t.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4);f();t.addEventListener("scroll",f,{passive:true})}})}
 function strip(){const p=A().p,a=A(),ds=[0,1,2,3,4,5,6].map(i=>add(sw0,i));
   $("wlab2").textContent=(p.start&&sw0>=mon(p.start)?"Week "+isoWk(sw0)+" · ":"")+rangeL(sw0,ds[6]);
