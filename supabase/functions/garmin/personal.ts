@@ -1,5 +1,5 @@
 // Legati Tri Dagboek – persoonlijke Garmin-sleutel (Garmin Connect Personal API)
-// Elk lid kan zijn eigen sleutel invullen. De server wisselt die om voor een toegangstoken (24 uur geldig)
+// Elk lid kan zijn eigen sleutel invullen. De server wisselt die om voor een toegangstoken (Garmin geeft het 1 uur)
 // en haalt enkel gegevens van dat lid op: trainingen (met het .fit-bestand), slaap, HRV, rustpols en Body Battery.
 // De gegevens worden in hetzelfde formaat bewaard als de push-meldingen van het Developer Program,
 // zodat de website ze op dezelfde manier toont. Er wordt nooit een gps-locatie bewaard.
@@ -17,11 +17,21 @@ const HEALTH_EVERY_MS = 60 * 60_000; // gezondheidswaarden hoogstens elk uur
 export type PRow = {
   user_id: string; api_key: string; token: string | null; token_exp: string | null;
   last_sync: string | null; last_health: string | null; last_ok: string | null; last_error: string | null;
+  token_fails?: number | null; token_wait?: string | null;
 };
 type Fetch = typeof fetch;
 
 export class KeyError extends Error {}
 export class GarminError extends Error { constructor(public status: number, msg: string) { super(msg); } }
+// Garmin geeft geen toegangstoken (storing of limiet); retry = seconden die Garmin zelf opgeeft (-1 = geblokkeerd)
+export class TokenError extends GarminError { constructor(status: number, public retry: number | null) { super(status, `token ${status}`); } }
+// wachttijd na de zoveelste mislukte token-aanvraag op rij: 30 min, 1 u, 2 u, 4 u, daarna 6 u
+export function tokenWait(fails: number, retry: number | null): number {
+  if (retry === -1) return 12 * 3600_000;
+  const back = Math.min(30 * 60_000 * 2 ** Math.max(0, fails - 1), 6 * 3600_000);
+  return retry && retry > 0 ? Math.max(back, retry * 1000) : back;
+}
+const TOKEN_MARGIN = 5 * 60_000;   // nieuw token pas 5 minuten voor het oude verloopt (Garmin-tokens gelden 1 uur)
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400_000);
@@ -44,7 +54,12 @@ export async function exchangeKey(key: string, f: Fetch = fetch): Promise<{ toke
   const r = await f(PBASE + TOKEN_PATH, { method: "POST", headers: { Accept: "*/*", Authorization: `ApiKey ${key}` } });
   const text = (await r.text()).trim();
   if (r.status === 401 || r.status === 403 || r.status === 400 || r.status === 404) throw new KeyError(`sleutel ${r.status}`);
-  if (!r.ok) throw new GarminError(r.status, `token ${r.status}`);
+  if (!r.ok) {
+    let retry: number | null = null;
+    try { const j = JSON.parse(text); if (typeof j.retryInSeconds === "number") retry = j.retryInSeconds; } catch { /* geen json */ }
+    console.error("token", r.status, text.slice(0, 200).replace(/\s+/g, " "));
+    throw new TokenError(r.status, retry);
+  }
   let token = text;
   if (text.startsWith("{")) { try { const j = JSON.parse(text); token = j.access_token ?? j.token ?? ""; } catch { /* tekst */ } }
   if (!token) throw new GarminError(502, "leeg token");
@@ -335,7 +350,7 @@ export async function syncUser(db: SupabaseClient, row: PRow, opts: { health?: b
   const upd: Partial<PRow> = { last_sync: now.toISOString() };
   let token = row.token, n = 0;
   try {
-    if (!token || !row.token_exp || new Date(row.token_exp).getTime() - now.getTime() < 3600_000) {
+    if (!token || !row.token_exp || new Date(row.token_exp).getTime() - now.getTime() < TOKEN_MARGIN) {
       const t = await exchangeKey(row.api_key, f);
       token = t.token; upd.token = t.token; upd.token_exp = t.exp.toISOString();
     }
@@ -349,7 +364,9 @@ export async function syncUser(db: SupabaseClient, row: PRow, opts: { health?: b
     const received_at = now.toISOString();
 
     // trainingen
-    const from = row.last_sync ? addDays(new Date(row.last_sync), -2) : addDays(now, -BACKFILL_DAYS);
+    // vanaf de laatste geslaagde ophaling (niet de laatste poging), zodat een storing bij Garmin geen trainingen doet missen
+    const from0 = row.last_ok ?? row.last_sync, oldest = addDays(now, -BACKFILL_DAYS);
+    const from = from0 && new Date(from0) > oldest ? addDays(new Date(from0), -2) : oldest;
     const q = new URLSearchParams({ start: "0", limit: "30", startDate: isoDay(from), endDate: isoDay(addDays(now, 1)) });
     const list = await get(`/activitylist-service/activities/search/activities?${q}`);
     const acts: any[] = Array.isArray(list) ? list : Array.isArray(list?.activityList) ? list.activityList : [];
@@ -401,7 +418,11 @@ export async function syncUser(db: SupabaseClient, row: PRow, opts: { health?: b
     if (due) {
       const yest = localDay(addDays(now, -1));
       const newDay = !row.last_health || localDay(new Date(row.last_health)) !== today;
-      const days = newDay ? [yest, today] : [today];
+      // na een onderbreking: ook de gemiste dagen (hoogstens een week terug)
+      const days: string[] = [];
+      if (newDay && row.last_health) for (let k = Math.min(7, Math.round((now.getTime() - new Date(row.last_health).getTime()) / 86400_000) + 1); k >= 1; k--) { const d = localDay(addDays(now, -k)); if (!days.includes(d)) days.push(d); }
+      else if (newDay) days.push(yest);
+      days.push(today);
       const put = async (kind: string, day: string, data: Record<string, unknown>) => {
         if (!Object.values(data).some(v => v != null)) return;
         await db.from("garmin_data").upsert({ user_id: row.user_id, kind, ref: `p-${day}`, day, data: { calendarDate: day, ...data }, received_at });
@@ -427,9 +448,14 @@ export async function syncUser(db: SupabaseClient, row: PRow, opts: { health?: b
     }
     // één ochtendmelding per dag (de database stuurt ze via de functie push)
     if (morning && (sleepNow || haveSleepToday)) await db.from("push_ochtend").upsert({ user_id: row.user_id, dag: today }, { onConflict: "user_id,dag", ignoreDuplicates: true });
-    upd.last_ok = now.toISOString(); upd.last_error = null;
+    upd.last_ok = now.toISOString(); upd.last_error = null; upd.token_fails = 0; upd.token_wait = null;
   } catch (e) {
     if (e instanceof KeyError) { upd.last_error = "sleutel"; upd.token = null; upd.token_exp = null; }
+    else if (e instanceof TokenError) {
+      const k = (row.token_fails ?? 0) + 1;
+      upd.last_error = "token"; upd.token_fails = k; upd.token_wait = new Date(now.getTime() + tokenWait(k, e.retry)).toISOString();
+      console.error("sync", row.user_id.slice(0, 8), `token ${e.status}`, `poging ${k}`, `volgende na ${upd.token_wait}`);
+    }
     else {
       upd.last_error = "garmin"; console.error("sync", row.user_id, String(e));
       if (e instanceof GarminError && e.status === 401) { upd.token = null; upd.token_exp = null; }   // volgende keer een nieuw token

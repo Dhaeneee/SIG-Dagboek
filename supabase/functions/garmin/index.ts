@@ -11,6 +11,7 @@
 // Geheimen: GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET, SITE_URL. Er wordt nooit een gps-locatie bewaard.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { exchangeKey, KeyError, localDay, localHour, syncUser, type PRow } from "./personal.ts";
+const waiting = (row: PRow, now = Date.now()) => !!row.token_wait && Date.parse(row.token_wait) > now;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 // Supabase-sleutels: eerst de nieuwe (sb_secret / sb_publishable), anders de oude JWT-sleutels.
@@ -206,6 +207,8 @@ Deno.serve(async (req) => {
       for (const row of (rows ?? []) as PRow[]) {
         // een ingetrokken sleutel nog hoogstens om de 6 uur proberen
         if (row.last_error === "sleutel" && row.last_sync && Date.now() - Date.parse(row.last_sync) < 6 * 3600_000) continue;
+        // Garmin gaf geen token: wachten (30 min, 1 u, 2 u, ... tot 6 u) om niet geblokkeerd te raken
+        if (waiting(row)) continue;
         users++; n += (await syncUser(db, row)).n;
       }
       return json({ ok: true, users, n });
@@ -229,6 +232,8 @@ Deno.serve(async (req) => {
       const { data: row } = await db.from("garmin_personal").select("*").eq("user_id", user.id).maybeSingle();
       if (!row) return json({ error: "geen_sleutel" }, 404);
       if (row.last_sync && Date.now() - Date.parse(row.last_sync) < 60_000) return json({ ok: true, n: 0, wait: true });
+      // Garmin gaf net geen token: zelf hoogstens om het kwartier opnieuw proberen
+      if (waiting(row as PRow) && row.last_sync && Date.now() - Date.parse(row.last_sync) < 15 * 60_000) return json({ ok: true, n: 0, error: "token" });
       const r = await syncUser(db, row as PRow, { health: true });
       return json({ ok: true, n: r.n, error: r.error });
     }
