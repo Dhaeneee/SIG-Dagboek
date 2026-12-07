@@ -25,10 +25,12 @@ export class KeyError extends Error {}
 export class GarminError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 // Garmin geeft geen toegangstoken (storing of limiet); retry = seconden die Garmin zelf opgeeft (-1 = geblokkeerd)
 export class TokenError extends GarminError { constructor(status: number, public retry: number | null) { super(status, `token ${status}`); } }
-// wachttijd na de zoveelste mislukte token-aanvraag op rij: 30 min, 1 u, 2 u, 4 u, daarna 6 u
-export function tokenWait(fails: number, retry: number | null): number {
+// wachttijd na de zoveelste mislukte token-aanvraag op rij: 30 min, 1 u, daarna 2 u;
+// bij een korte hapering van Garmin (502/503/504, time-out) telkens na een kwartier opnieuw
+export function tokenWait(fails: number, retry: number | null, status = 500): number {
   if (retry === -1) return 12 * 3600_000;
-  const back = Math.min(30 * 60_000 * 2 ** Math.max(0, fails - 1), 6 * 3600_000);
+  if (status === 502 || status === 503 || status === 504) return 15 * 60_000;
+  const back = Math.min(30 * 60_000 * 2 ** Math.max(0, fails - 1), 2 * 3600_000);
   return retry && retry > 0 ? Math.max(back, retry * 1000) : back;
 }
 const TOKEN_MARGIN = 5 * 60_000;   // nieuw token pas 5 minuten voor het oude verloopt (Garmin-tokens gelden 1 uur)
@@ -57,7 +59,7 @@ export async function exchangeKey(key: string, f: Fetch = fetch): Promise<{ toke
   if (!r.ok) {
     let retry: number | null = null;
     try { const j = JSON.parse(text); if (typeof j.retryInSeconds === "number") retry = j.retryInSeconds; } catch { /* geen json */ }
-    console.error("token", r.status, text.slice(0, 200).replace(/\s+/g, " "));
+    console.error("token", r.status, text.startsWith("<") ? "(html-pagina)" : text.slice(0, 200).replace(/\s+/g, " "));
     throw new TokenError(r.status, retry);
   }
   let token = text;
@@ -453,7 +455,7 @@ export async function syncUser(db: SupabaseClient, row: PRow, opts: { health?: b
     if (e instanceof KeyError) { upd.last_error = "sleutel"; upd.token = null; upd.token_exp = null; }
     else if (e instanceof TokenError) {
       const k = (row.token_fails ?? 0) + 1;
-      upd.last_error = "token"; upd.token_fails = k; upd.token_wait = new Date(now.getTime() + tokenWait(k, e.retry)).toISOString();
+      upd.last_error = "token"; upd.token_fails = k; upd.token_wait = new Date(now.getTime() + tokenWait(k, e.retry, e.status)).toISOString();
       console.error("sync", row.user_id.slice(0, 8), `token ${e.status}`, `poging ${k}`, `volgende na ${upd.token_wait}`);
     }
     else {

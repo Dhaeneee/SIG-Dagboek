@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
       for (const row of (rows ?? []) as PRow[]) {
         // een ingetrokken sleutel nog hoogstens om de 6 uur proberen
         if (row.last_error === "sleutel" && row.last_sync && Date.now() - Date.parse(row.last_sync) < 6 * 3600_000) continue;
-        // Garmin gaf geen token: wachten (30 min, 1 u, 2 u, ... tot 6 u) om niet geblokkeerd te raken
+        // Garmin gaf geen token: even wachten (15 min bij een korte hapering, anders 30 min, 1 u, daarna 2 u) om niet geblokkeerd te raken
         if (waiting(row)) continue;
         users++; n += (await syncUser(db, row)).n;
       }
